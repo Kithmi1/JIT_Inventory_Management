@@ -185,8 +185,8 @@ A web-based inventory management system with a **Just-In-Time (JIT)** approach, 
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/Kithmi1/JITMaster.git
-cd JITMaster
+git clone https://github.com/Kithmi1/JIT_Inventory_Management
+cd JIT_Inventory_Management
 ```
 
 ### 2. Backend setup
