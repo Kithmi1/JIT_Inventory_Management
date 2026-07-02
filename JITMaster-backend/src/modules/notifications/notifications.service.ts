@@ -84,6 +84,10 @@ export class NotificationsService {
       'Low Stock Alert', `${product.name} is running low (${product.currentQuantity} remaining)`,
       'product', product._id?.toString());
 
+    await this.notifyRole(Role.STOCK_MAINTAINER, NotificationType.LOW_STOCK,
+      'Low Stock Alert', `${product.name} is running low (${product.currentQuantity} remaining)`,
+      'product', product._id?.toString());
+
     const admins = await this.userModel.find({ role: Role.ADMIN, isActive: true });
     for (const admin of admins) {
       const email = EmailTemplates.lowStockAlert({
@@ -119,6 +123,10 @@ export class NotificationsService {
     const product = payload.product;
 
     await this.notifyRole(Role.ADMIN, NotificationType.OUT_OF_STOCK,
+      'Out of Stock!', `${product.name} is now out of stock`,
+      'product', product._id?.toString());
+
+    await this.notifyRole(Role.STOCK_MAINTAINER, NotificationType.OUT_OF_STOCK,
       'Out of Stock!', `${product.name} is now out of stock`,
       'product', product._id?.toString());
 

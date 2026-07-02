@@ -156,11 +156,6 @@ export default function Login() {
             </div>
           </form>
 
-          <div className="mt-8 pt-6 border-t border-slate-100 dark:border-slate-700">
-            <p className="text-xs text-slate-400 text-center">
-              Demo credentials: admin@jitmaster.com / Admin@123
-            </p>
-          </div>
         </div>
 
         {/* Right - Branding */}
