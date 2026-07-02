@@ -21,7 +21,7 @@ export class UsersService {
       throw new ConflictException('Email already exists');
     }
 
-    const hashedPassword = await bcrypt.hash(createUserDto.password, 12);
+    const hashedPassword = await bcrypt.hash(createUserDto.password, 10);
     const user = new this.userModel({
       ...createUserDto,
       password: hashedPassword,
@@ -101,14 +101,14 @@ export class UsersService {
       throw new ConflictException('Current password is incorrect');
     }
 
-    user.password = await bcrypt.hash(newPassword, 12);
+    user.password = await bcrypt.hash(newPassword, 10);
     await user.save();
   }
 
   async resetPasswordByEmail(email: string, newPassword: string): Promise<void> {
     const user = await this.userModel.findOne({ email });
     if (!user) throw new NotFoundException('User not found');
-    user.password = await bcrypt.hash(newPassword, 12);
+    user.password = await bcrypt.hash(newPassword, 10);
     await user.save();
   }
 }

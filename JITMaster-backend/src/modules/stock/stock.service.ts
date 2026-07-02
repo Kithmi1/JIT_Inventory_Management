@@ -162,45 +162,39 @@ export class StockService {
     } = paginationDto;
     const skip = (page - 1) * limit;
 
-    const pipeline: any[] = [
-      {
-        $lookup: {
-          from: 'products',
-          localField: 'productId',
-          foreignField: '_id',
-          as: 'product',
-        },
-      },
-      { $unwind: '$product' },
-      {
-        $lookup: {
-          from: 'users',
-          localField: 'performedBy',
-          foreignField: '_id',
-          as: 'user',
-        },
-      },
-      { $unwind: { path: '$user', preserveNullAndEmptyArrays: true } },
-    ];
+    const pipeline: any[] = [];
 
-    const matchStage: any = {};
-    if (type) matchStage.type = type;
-    if (productId) matchStage.productId = new Types.ObjectId(productId);
-    if (category) matchStage['product.category'] = category;
+    // Early match on indexed fields before expensive $lookup joins
+    const earlyMatchStage: any = {};
+    if (type) earlyMatchStage.type = type;
+    if (productId) earlyMatchStage.productId = new Types.ObjectId(productId);
+    if (startDate || endDate) {
+      earlyMatchStage.date = {};
+      if (startDate) earlyMatchStage.date.$gte = new Date(startDate);
+      if (endDate) earlyMatchStage.date.$lte = new Date(endDate);
+    }
+    if (Object.keys(earlyMatchStage).length > 0) {
+      pipeline.push({ $match: earlyMatchStage });
+    }
+
+    pipeline.push(
+      { $lookup: { from: 'products', localField: 'productId', foreignField: '_id', as: 'product' } },
+      { $unwind: '$product' },
+      { $lookup: { from: 'users', localField: 'performedBy', foreignField: '_id', as: 'user' } },
+      { $unwind: { path: '$user', preserveNullAndEmptyArrays: true } },
+    );
+
+    // Late match for fields that require joined data
+    const lateMatchStage: any = {};
+    if (category) lateMatchStage['product.category'] = category;
     if (search) {
-      matchStage.$or = [
+      lateMatchStage.$or = [
         { 'product.name': { $regex: search, $options: 'i' } },
         { referenceNumber: { $regex: search, $options: 'i' } },
       ];
     }
-    if (startDate || endDate) {
-      matchStage.date = {};
-      if (startDate) matchStage.date.$gte = new Date(startDate);
-      if (endDate) matchStage.date.$lte = new Date(endDate);
-    }
-
-    if (Object.keys(matchStage).length > 0) {
-      pipeline.push({ $match: matchStage });
+    if (Object.keys(lateMatchStage).length > 0) {
+      pipeline.push({ $match: lateMatchStage });
     }
 
     const countPipeline = [...pipeline, { $count: 'total' }];

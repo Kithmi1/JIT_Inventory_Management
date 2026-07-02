@@ -22,7 +22,11 @@ import { SalesReturnsModule } from './modules/sales-returns/sales-returns.module
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
-    MongooseModule.forRoot(process.env.MONGODB_URI || 'mongodb://localhost:27017/jitmaster'),
+    MongooseModule.forRoot(process.env.MONGODB_URI || 'mongodb://localhost:27017/jitmaster', {
+      maxPoolSize: 20,
+      serverSelectionTimeoutMS: 5000,
+      socketTimeoutMS: 45000,
+    }),
     EventEmitterModule.forRoot(),
     EmailModule,
     AuthModule,

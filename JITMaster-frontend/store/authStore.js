@@ -13,17 +13,16 @@ const useAuthStore = create((set, get) => ({
     const storedUser = localStorage.getItem('user');
 
     if (token && storedUser) {
-      set({ token, user: JSON.parse(storedUser), isAuthenticated: true });
-      try {
-        const res = await api.get('/auth/me');
-        const user = res.data.data || res.data;
-        set({ user, isLoading: false });
+      set({ token, user: JSON.parse(storedUser), isAuthenticated: true, isLoading: false });
+      api.get('/auth/me').then((res) => {
+        const user = res.data?.data || res.data;
+        set({ user });
         localStorage.setItem('user', JSON.stringify(user));
-      } catch {
-        set({ user: null, token: null, isAuthenticated: false, isLoading: false });
+      }).catch(() => {
+        set({ user: null, token: null, isAuthenticated: false });
         localStorage.removeItem('token');
         localStorage.removeItem('user');
-      }
+      });
     } else {
       set({ isLoading: false });
     }

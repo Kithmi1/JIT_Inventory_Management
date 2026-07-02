@@ -20,7 +20,7 @@ export class DashboardService {
   ) {}
 
   async getAdminStats() {
-    const [productStats, userCount, supplierCount, prStats, poStats, recentTx, monthlyTx] = await Promise.all([
+    const [productStats, userCount, supplierCount, prStats, poStats, recentTx, monthlyTx, categoryData] = await Promise.all([
       this.productModel.aggregate([
         { $match: { isActive: true } },
         { $group: {
@@ -49,13 +49,13 @@ export class DashboardService {
         }},
         { $sort: { '_id.year': 1, '_id.month': 1 } },
       ]),
+      this.productModel.aggregate([
+        { $match: { isActive: true } },
+        { $group: { _id: '$category', count: { $sum: 1 }, value: { $sum: { $multiply: ['$currentQuantity', '$unitPrice'] } } } },
+      ]),
     ]);
 
     const ps = productStats[0] || { totalProducts: 0, totalValue: 0, lowStock: 0, outOfStock: 0 };
-    const categoryData = await this.productModel.aggregate([
-      { $match: { isActive: true } },
-      { $group: { _id: '$category', count: { $sum: 1 }, value: { $sum: { $multiply: ['$currentQuantity', '$unitPrice'] } } } },
-    ]);
 
     return {
       products: ps, userCount, supplierCount,

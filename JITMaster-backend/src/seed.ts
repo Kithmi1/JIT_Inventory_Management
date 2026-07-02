@@ -16,7 +16,7 @@ async function seed() {
   for (const col of collections) { try { await db.collection(col).drop(); } catch {} }
   console.log('✓ Cleared existing data\n');
 
-  const hash = (pw: string) => bcrypt.hashSync(pw, 12);
+  const hash = (pw: string) => bcrypt.hashSync(pw, 10);
   const oid = () => new (require('mongoose').Types.ObjectId)();
   const daysAgo = (d: number) => { const dt = new Date(); dt.setDate(dt.getDate() - d); return dt; };
 
