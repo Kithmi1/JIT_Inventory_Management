@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'react-hot-toast';
-import { Plus, Search, Pencil, Trash2, Star } from 'lucide-react';
+import { Plus, Search, Pencil, Trash2 } from 'lucide-react';
 import Layout from '../../components/Layout';
 import ProtectedRoute from '../../components/common/ProtectedRoute';
 import PageHeader from '../../components/common/PageHeader';
@@ -36,8 +36,8 @@ export default function AdminSuppliers() {
   useEffect(() => { fetchData(); }, [page]);
   useEffect(() => { const t = setTimeout(() => { setPage(1); fetchData(); }, 300); return () => clearTimeout(t); }, [search]);
 
-  const openCreate = () => { setEditing(null); reset({ companyName: '', contactPerson: '', email: '', phone: '', paymentTerms: '', leadTimeDays: 7, notes: '' }); setModalOpen(true); };
-  const openEdit = (s) => { setEditing(s); reset({ companyName: s.companyName, contactPerson: s.contactPerson, email: s.email, phone: s.phone, paymentTerms: s.paymentTerms || '', leadTimeDays: s.leadTimeDays || 7, notes: s.notes || '' }); setModalOpen(true); };
+  const openCreate = () => { setEditing(null); reset({ companyName: '', contactPerson: '', email: '', phone: '', paymentTerms: '', notes: '' }); setModalOpen(true); };
+  const openEdit = (s) => { setEditing(s); reset({ companyName: s.companyName, contactPerson: s.contactPerson, email: s.email, phone: s.phone, paymentTerms: s.paymentTerms || '', notes: s.notes || '' }); setModalOpen(true); };
 
   const onSubmit = async (formData) => {
     setSaving(true);
@@ -61,8 +61,6 @@ export default function AdminSuppliers() {
     { accessorKey: 'companyName', header: 'Company', cell: ({ row }) => <div><p className="font-medium text-slate-900 dark:text-white">{row.original.companyName}</p><p className="text-xs text-slate-400">{row.original.email}</p></div> },
     { accessorKey: 'contactPerson', header: 'Contact' },
     { accessorKey: 'phone', header: 'Phone' },
-    { accessorKey: 'leadTimeDays', header: 'Lead Time', cell: ({ row }) => `${row.original.leadTimeDays || '-'} days` },
-    { accessorKey: 'rating', header: 'Rating', cell: ({ row }) => row.original.rating ? <span className="flex items-center gap-1"><Star className="w-3.5 h-3.5 text-amber-500 fill-amber-500" /> {row.original.rating}/5</span> : '-' },
     { accessorKey: 'status', header: 'Status', cell: ({ row }) => statusBadge(row.original.status) },
     { id: 'actions', header: 'Actions', cell: ({ row }) => <div className="flex gap-1">
       <button onClick={() => openEdit(row.original)} className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-500"><Pencil className="w-4 h-4" /></button>
@@ -96,8 +94,6 @@ export default function AdminSuppliers() {
                 <input {...register('phone', { required: 'Required' })} className={ic} /></div>
               <div><label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Payment Terms</label>
                 <input {...register('paymentTerms')} placeholder="e.g. Net 30" className={ic} /></div>
-              <div><label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Lead Time (days)</label>
-                <input type="number" min="1" {...register('leadTimeDays')} className={ic} /></div>
             </div>
             <div><label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Notes</label>
               <textarea {...register('notes')} rows={2} className={ic + ' resize-none'} /></div>

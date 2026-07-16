@@ -2,7 +2,6 @@ import { useState, useEffect, useMemo } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'react-hot-toast';
 import { Plus, Search, Pencil, Trash2, UserPlus } from 'lucide-react';
-import dayjs from 'dayjs';
 import Layout from '../../components/Layout';
 import ProtectedRoute from '../../components/common/ProtectedRoute';
 import PageHeader from '../../components/common/PageHeader';
@@ -40,8 +39,8 @@ export default function AdminUsers() {
   useEffect(() => { fetchData(); }, [page]);
   useEffect(() => { const t = setTimeout(() => { setPage(1); fetchData(); }, 300); return () => clearTimeout(t); }, [search]);
 
-  const openCreate = () => { setEditing(null); reset({ firstName: '', lastName: '', email: '', password: '', phone: '', role: 'stock-maintainer', department: '' }); setModalOpen(true); };
-  const openEdit = (u) => { setEditing(u); reset({ firstName: u.firstName, lastName: u.lastName, email: u.email, phone: u.phone || '', role: u.role, department: u.department || '' }); setModalOpen(true); };
+  const openCreate = () => { setEditing(null); reset({ firstName: '', lastName: '', email: '', password: '', role: 'stock-maintainer' }); setModalOpen(true); };
+  const openEdit = (u) => { setEditing(u); reset({ firstName: u.firstName, lastName: u.lastName, email: u.email, role: u.role }); setModalOpen(true); };
 
   const onSubmit = async (fd) => {
     setSaving(true);
@@ -71,9 +70,7 @@ export default function AdminUsers() {
       <p className="text-xs text-slate-400">{row.original.email}</p>
     </div> },
     { accessorKey: 'role', header: 'Role', cell: ({ row }) => <Badge variant={roleColors[row.original.role]}>{roleLabels[row.original.role] || row.original.role}</Badge> },
-    { accessorKey: 'department', header: 'Department', cell: ({ row }) => row.original.department || '-' },
     { accessorKey: 'isActive', header: 'Status', cell: ({ row }) => <Badge variant={row.original.isActive ? 'success' : 'danger'}>{row.original.isActive ? 'Active' : 'Inactive'}</Badge> },
-    { id: 'lastLogin', header: 'Last Login', cell: ({ row }) => row.original.lastLogin ? dayjs(row.original.lastLogin).format('DD/MM/YY HH:mm') : 'Never' },
     { id: 'actions', header: '', cell: ({ row }) => <div className="flex gap-1">
       <button onClick={() => openEdit(row.original)} className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-500"><Pencil className="w-4 h-4" /></button>
       {row.original.isActive && <button onClick={() => handleDeactivate(row.original._id, `${row.original.firstName} ${row.original.lastName}`)} className="p-1.5 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20 text-red-500"><Trash2 className="w-4 h-4" /></button>}
@@ -106,17 +103,11 @@ export default function AdminUsers() {
               <input type="email" {...register('email', { required: 'Required' })} className={ic} disabled={!!editing} /></div>
             {!editing && <div><label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Password *</label>
               <input type="password" {...register('password', { required: !editing ? 'Required' : false, minLength: { value: 6, message: 'Min 6 chars' } })} placeholder="Min 6 characters" className={ic} /></div>}
-            <div className="grid grid-cols-2 gap-4">
-              <div><label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Role *</label>
-                <select {...register('role', { required: 'Required' })} className={ic}>
-                  <option value="admin">Administrator</option><option value="stock-maintainer">Stock Maintainer</option>
-                  <option value="purchasing-officer">Purchasing Officer</option><option value="supplier">Supplier</option>
-                </select></div>
-              <div><label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Department</label>
-                <input {...register('department')} className={ic} /></div>
-            </div>
-            <div><label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Phone</label>
-              <input {...register('phone')} className={ic} /></div>
+            <div><label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Role *</label>
+              <select {...register('role', { required: 'Required' })} className={ic}>
+                <option value="admin">Administrator</option><option value="stock-maintainer">Stock Maintainer</option>
+                <option value="purchasing-officer">Purchasing Officer</option><option value="supplier">Supplier</option>
+              </select></div>
             <div className="flex gap-3 pt-2">
               <button type="submit" disabled={saving} className="flex-1 py-2.5 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white rounded-xl font-medium text-sm transition">{saving ? 'Saving...' : editing ? 'Update' : 'Create'}</button>
               <button type="button" onClick={() => setModalOpen(false)} className="px-6 py-2.5 bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-xl font-medium text-sm transition">Cancel</button>
