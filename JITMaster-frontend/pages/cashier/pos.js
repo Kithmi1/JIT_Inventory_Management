@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import Head from 'next/head';
 import { toast } from 'react-hot-toast';
-import { Search, Plus, Minus, Trash2, ShoppingCart, CreditCard, Banknote, QrCode, X, Check, Package, Scale } from 'lucide-react';
+import { Search, Plus, Minus, Trash2, ShoppingCart, Banknote, X, Check, Package, Scale } from 'lucide-react';
 import ProtectedRoute from '../../components/common/ProtectedRoute';
 import Layout from '../../components/Layout';
 import Modal from '../../components/common/Modal';
@@ -16,9 +16,7 @@ export default function POSCheckout() {
   const [showPayment, setShowPayment] = useState(false);
   const [showWeightModal, setShowWeightModal] = useState(null);
   const [weightInput, setWeightInput] = useState('');
-  const [paymentMethod, setPaymentMethod] = useState('cash');
   const [paidAmount, setPaidAmount] = useState('');
-  const [cardRef, setCardRef] = useState('');
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
   const [notes, setNotes] = useState('');
@@ -119,18 +117,18 @@ export default function POSCheckout() {
   const subtotal = cart.reduce((s, c) => s + c.unitPrice * c.quantity, 0);
   const discountTotal = cart.reduce((s, c) => s + c.discount, 0);
   const grandTotal = parseFloat((subtotal - discountTotal).toFixed(2));
-  const change = paymentMethod === 'cash' ? Math.max(0, (parseFloat(paidAmount) || 0) - grandTotal) : 0;
+  const change = Math.max(0, (parseFloat(paidAmount) || 0) - grandTotal);
 
   const handlePayment = async () => {
     if (cart.length === 0) return;
-    const paid = paymentMethod === 'cash' ? parseFloat(paidAmount) || 0 : grandTotal;
+    const paid = parseFloat(paidAmount) || 0;
     if (paid < grandTotal) { toast.error('Insufficient payment'); return; }
 
     setProcessing(true);
     try {
       const res = await api.post('/sales', {
         items: cart.map((c) => ({ productId: c.productId, quantity: c.quantity, discount: c.discount })),
-        payments: [{ method: paymentMethod, amount: paid, reference: cardRef || undefined }],
+        payments: [{ method: 'cash', amount: paid }],
         customerName: customerName || undefined,
         customerPhone: customerPhone || undefined,
         notes: notes || undefined,
@@ -140,7 +138,6 @@ export default function POSCheckout() {
       setShowPayment(false);
       clearCart();
       setPaidAmount('');
-      setCardRef('');
       toast.success(`Sale completed! ${sale.invoiceNumber}`);
       api.get('/products?limit=500').then((r) => setProducts((r.data?.data || r.data)?.products || []));
     } catch (e) {
@@ -315,26 +312,11 @@ export default function POSCheckout() {
         <Modal isOpen={showPayment} onClose={() => setShowPayment(false)} title="Payment">
           <div className="space-y-4">
             <div className="text-center py-3"><p className="text-3xl font-bold text-blue-600">Rs {grandTotal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p><p className="text-sm text-slate-500">Total Amount</p></div>
-            <div className="grid grid-cols-3 gap-2">
-              {[{ key: 'cash', icon: Banknote, label: 'Cash' }, { key: 'card', icon: CreditCard, label: 'Card' }, { key: 'qr', icon: QrCode, label: 'QR' }].map((m) => (
-                <button key={m.key} onClick={() => setPaymentMethod(m.key)}
-                  className={`flex flex-col items-center gap-1 py-3 rounded-xl border-2 transition ${paymentMethod === m.key ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20 text-blue-600' : 'border-slate-200 dark:border-slate-600 text-slate-500'}`}>
-                  <m.icon className="w-5 h-5" /><span className="text-xs font-medium">{m.label}</span>
-                </button>
-              ))}
+            <div><label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Received Amount</label>
+              <input type="number" value={paidAmount} onChange={(e) => setPaidAmount(e.target.value)} autoFocus
+                className="w-full rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 px-4 py-3 text-xl font-bold text-center text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              {change > 0 && <p className="text-center mt-2 text-lg font-bold text-green-600">Change: Rs {change.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>}
             </div>
-            {paymentMethod === 'cash' && (
-              <div><label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Received Amount</label>
-                <input type="number" value={paidAmount} onChange={(e) => setPaidAmount(e.target.value)} autoFocus
-                  className="w-full rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 px-4 py-3 text-xl font-bold text-center text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
-                {change > 0 && <p className="text-center mt-2 text-lg font-bold text-green-600">Change: Rs {change.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>}
-              </div>
-            )}
-            {paymentMethod === 'card' && (
-              <div><label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Card Reference</label>
-                <input value={cardRef} onChange={(e) => setCardRef(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 px-4 py-3 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500" /></div>
-            )}
             <button onClick={handlePayment} disabled={processing}
               className="w-full py-4 bg-green-600 hover:bg-green-700 disabled:bg-green-400 text-white rounded-xl font-bold text-lg transition shadow-lg shadow-green-600/25 flex items-center justify-center gap-2">
               <Check className="w-5 h-5" /> {processing ? 'Processing...' : 'Complete Sale'}

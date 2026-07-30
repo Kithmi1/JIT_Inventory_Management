@@ -53,6 +53,9 @@ export class User {
   isActive: boolean;
 
   @Prop()
+  deactivationReason: string;
+
+  @Prop()
   lastLogin: Date;
 
   @Prop({ type: NotificationPreferences, default: () => ({}) })

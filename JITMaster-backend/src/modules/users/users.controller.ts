@@ -3,7 +3,6 @@ import {
   Get,
   Post,
   Patch,
-  Delete,
   Body,
   Param,
   Query,
@@ -13,6 +12,7 @@ import { ApiTags, ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
 import { UsersService } from './users.service';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
+import { DeactivateUserDto } from './dto/deactivate-user.dto';
 import { PaginationDto } from '../../common/dto/pagination.dto';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
@@ -68,10 +68,17 @@ export class UsersController {
     return this.usersService.update(id, updateUserDto);
   }
 
-  @Delete(':id')
+  @Patch(':id/deactivate')
   @Roles(Role.ADMIN)
-  @ApiOperation({ summary: 'Deactivate user (Admin only)' })
-  remove(@Param('id') id: string) {
-    return this.usersService.remove(id);
+  @ApiOperation({ summary: 'Deactivate user with a reason (Admin only)' })
+  deactivate(@Param('id') id: string, @Body() dto: DeactivateUserDto) {
+    return this.usersService.deactivate(id, dto.reason);
+  }
+
+  @Patch(':id/activate')
+  @Roles(Role.ADMIN)
+  @ApiOperation({ summary: 'Reactivate a deactivated user (Admin only)' })
+  activate(@Param('id') id: string) {
+    return this.usersService.activate(id);
   }
 }
