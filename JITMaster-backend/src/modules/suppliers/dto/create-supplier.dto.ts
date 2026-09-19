@@ -1,4 +1,4 @@
-import { IsEmail, IsNotEmpty, IsNumber, IsOptional, IsString, Max, Min, ValidateNested } from 'class-validator';
+import { IsEmail, IsNotEmpty, IsNumber, IsOptional, IsString, Min, ValidateNested } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 
@@ -34,10 +34,6 @@ export class CreateSupplierDto {
   @ApiPropertyOptional()
   @IsOptional() @IsString()
   website?: string;
-
-  @ApiPropertyOptional({ example: 3 })
-  @IsOptional() @IsNumber() @Min(1) @Max(5)
-  rating?: number;
 
   @ApiPropertyOptional({ example: 'Net 30' })
   @IsOptional() @IsString()

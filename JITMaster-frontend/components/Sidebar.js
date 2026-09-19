@@ -68,10 +68,10 @@ const menuConfig = {
     { label: 'Profile', href: '/supplier/profile', icon: Settings },
   ],
   cashier: [
+    { label: 'Dashboard', href: '/cashier/dashboard', icon: LayoutDashboard },
     { label: 'POS Checkout', href: '/cashier/pos', icon: ShoppingCart },
     { label: 'Sales History', href: '/cashier/sales', icon: Receipt },
     { label: 'Returns', href: '/cashier/returns', icon: RotateCcw },
-    { label: 'Dashboard', href: '/cashier/dashboard', icon: LayoutDashboard },
     { label: 'Notifications', href: '/cashier/notifications', icon: Bell },
     { label: 'Settings', href: '/cashier/settings', icon: Settings },
   ],

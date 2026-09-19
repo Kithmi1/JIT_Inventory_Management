@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { toast } from 'react-hot-toast';
-import { Search, Star } from 'lucide-react';
+import { Search } from 'lucide-react';
 import Layout from '../../components/Layout';
 import ProtectedRoute from '../../components/common/ProtectedRoute';
 import PageHeader from '../../components/common/PageHeader';
@@ -34,7 +34,6 @@ export default function POSuppliers() {
     { accessorKey: 'contactPerson', header: 'Contact' },
     { accessorKey: 'phone', header: 'Phone' },
     { accessorKey: 'leadTimeDays', header: 'Lead Time', cell: ({ row }) => `${row.original.leadTimeDays || '-'} days` },
-    { accessorKey: 'rating', header: 'Rating', cell: ({ row }) => row.original.rating ? <span className="flex items-center gap-1"><Star className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />{row.original.rating}/5</span> : '-' },
     { accessorKey: 'status', header: 'Status', cell: ({ row }) => <Badge variant={row.original.status === 'active' ? 'success' : 'default'}>{row.original.status}</Badge> },
   ], []);
 

@@ -1,8 +1,9 @@
-import { Controller, Get, Post, Patch, Delete, Body, Param, Query, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Patch, Body, Param, Query, UseGuards } from '@nestjs/common';
 import { ApiTags, ApiBearerAuth, ApiOperation, ApiQuery } from '@nestjs/swagger';
 import { SuppliersService } from './suppliers.service';
 import { CreateSupplierDto } from './dto/create-supplier.dto';
 import { UpdateSupplierDto } from './dto/update-supplier.dto';
+import { DeactivateSupplierDto } from './dto/deactivate-supplier.dto';
 import { PaginationDto } from '../../common/dto/pagination.dto';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
@@ -39,8 +40,17 @@ export class SuppliersController {
     return this.suppliersService.update(id, dto);
   }
 
-  @Delete(':id')
+  @Patch(':id/deactivate')
   @Roles(Role.ADMIN)
-  @ApiOperation({ summary: 'Deactivate supplier' })
-  remove(@Param('id') id: string) { return this.suppliersService.remove(id); }
+  @ApiOperation({ summary: 'Deactivate supplier with a reason (Admin only)' })
+  deactivate(@Param('id') id: string, @Body() dto: DeactivateSupplierDto) {
+    return this.suppliersService.deactivate(id, dto.reason);
+  }
+
+  @Patch(':id/activate')
+  @Roles(Role.ADMIN)
+  @ApiOperation({ summary: 'Reactivate a deactivated supplier (Admin only)' })
+  activate(@Param('id') id: string) {
+    return this.suppliersService.activate(id);
+  }
 }

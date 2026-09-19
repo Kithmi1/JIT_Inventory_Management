@@ -109,7 +109,7 @@ A web-based inventory management system with a **Just-In-Time (JIT)** approach, 
 - AI Business Advisor chatbot
 - Dark / Light theme toggle
 - Responsive design with collapsible sidebar
-- Supplier management with ratings
+- Supplier management
 
 </td>
 </tr>
@@ -265,7 +265,7 @@ The seeder (`npm run seed`) populates the database with a realistic **Sri Lankan
 | Users | 11 | 2 Admin, 2 Stock Maintainer, 2 Purchasing Officer, 3 Supplier, 2 Cashier |
 | Categories | 13 | Rice & Grains, Spices, Vegetables, Fruits, Dairy, Beverages, Snacks, etc. |
 | Products | 54 | Includes weight-based items (rice, spices, vegetables, meat, seafood) |
-| Suppliers | 6 | With ratings, lead times, and payment terms |
+| Suppliers | 6 | With lead times and payment terms |
 | Stock Transactions | 25 | 16 stock-in, 9 stock-out |
 | Purchase Requests | 5 | 2 approved, 3 pending review |
 | Purchase Orders | 3 | Draft, confirmed, and shipped statuses |

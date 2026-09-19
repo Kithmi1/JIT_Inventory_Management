@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { toast } from 'react-hot-toast';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
-import { TrendingUp, TrendingDown, DollarSign } from 'lucide-react';
+import { TrendingUp, TrendingDown, DollarSign, Download } from 'lucide-react';
 import Layout from '../../components/Layout';
 import ProtectedRoute from '../../components/common/ProtectedRoute';
 import PageHeader from '../../components/common/PageHeader';
@@ -33,10 +33,39 @@ export default function AdminReports() {
     { key: 'valuation', label: 'Stock Valuation', icon: DollarSign },
   ];
 
+  const downloadCsv = (filename, rows) => {
+    const csv = rows.map((r) => r.map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', filename);
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleDownload = () => {
+    if (tab === 'fast-slow' && fastSlow) {
+      const rows = [['Type', 'Product', 'Category', 'Stock', 'Units Moved', 'Transactions']];
+      (fastSlow.fastMoving || []).forEach((i) => rows.push(['Fast Moving', i.product?.name, i.product?.category, i.product?.currentQuantity, i.totalOut, i.txCount]));
+      (fastSlow.slowMoving || []).forEach((i) => rows.push(['Slow Moving', i.product?.name, i.product?.category, i.product?.currentQuantity, i.totalOut, i.txCount]));
+      downloadCsv('fast-slow-moving-report.csv', rows);
+    } else if (tab === 'valuation' && valuation.length) {
+      const rows = [['Category', 'Product Count', 'Total Quantity', 'Total Value']];
+      valuation.forEach((v) => rows.push([v._id, v.productCount, v.totalQuantity, v.totalValue]));
+      downloadCsv('stock-valuation-report.csv', rows);
+    } else {
+      toast.error('No data to download');
+    }
+  };
+
   return (
     <ProtectedRoute allowedRoles={['admin']}>
       <Layout title="Reports">
-        <PageHeader title="Reports & Analytics" description="Inventory performance insights" />
+        <PageHeader title="Reports & Analytics" description="Inventory performance insights"
+          action={<button onClick={handleDownload} className="flex items-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-medium text-sm transition shadow-lg shadow-blue-600/25"><Download className="w-4 h-4" /> Download Report</button>} />
 
         <div className="flex gap-2 mb-6 overflow-x-auto">
           {tabs.map((t) => {

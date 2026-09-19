@@ -90,7 +90,7 @@ export class ReportsService {
       ).length;
 
       performance.push({
-        supplier: { _id: supplier._id, companyName: supplier.companyName, rating: supplier.rating },
+        supplier: { _id: supplier._id, companyName: supplier.companyName },
         totalOrders,
         totalDelivered,
         totalValue,

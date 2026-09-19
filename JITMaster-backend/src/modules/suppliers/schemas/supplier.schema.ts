@@ -33,9 +33,6 @@ export class Supplier {
   @Prop({ type: [{ type: Types.ObjectId, ref: 'Product' }], default: [] })
   productsSupplied: Types.ObjectId[];
 
-  @Prop({ min: 1, max: 5 })
-  rating: number;
-
   @Prop()
   paymentTerms: string;
 
@@ -44,6 +41,9 @@ export class Supplier {
 
   @Prop({ enum: ['active', 'inactive', 'blacklisted'], default: 'active' })
   status: string;
+
+  @Prop()
+  deactivationReason: string;
 
   @Prop()
   notes: string;
