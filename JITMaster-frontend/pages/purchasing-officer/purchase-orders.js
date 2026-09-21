@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
+import { useRouter } from 'next/router';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { toast } from 'react-hot-toast';
 import { Plus, Eye, Truck, Trash2 } from 'lucide-react';
@@ -14,6 +15,7 @@ import api from '../../lib/api';
 const statusColors = { draft: 'default', sent: 'info', confirmed: 'info', shipped: 'purple', delivered: 'success', cancelled: 'danger' };
 
 export default function PurchasingOfficerOrders() {
+  const router = useRouter();
   const [data, setData] = useState({ orders: [], total: 0 });
   const [page, setPage] = useState(1);
   const [statusFilter, setStatusFilter] = useState('');
@@ -25,7 +27,7 @@ export default function PurchasingOfficerOrders() {
   const limit = 10;
 
   const { register, handleSubmit, control, reset, watch, formState: { errors } } = useForm({
-    defaultValues: { supplierId: '', items: [{ productId: '', quantity: '', unitPrice: '' }], expectedDeliveryDate: '', notes: '' }
+    defaultValues: { supplierId: '', items: [{ productId: '', quantity: '', unitPrice: '' }], expectedDeliveryDate: '', notes: '', purchaseRequestId: '' }
   });
   const { fields, append, remove } = useFieldArray({ control, name: 'items' });
 
@@ -46,6 +48,22 @@ export default function PurchasingOfficerOrders() {
     api.get('/products?limit=200').then((r) => setProducts((r.data?.data || r.data)?.products || [])).catch(() => {});
   }, []);
 
+  useEffect(() => {
+    if (!router.isReady) return;
+    const { prId, productId, quantity, supplierId } = router.query;
+    if (prId) {
+      reset({
+        supplierId: supplierId || '',
+        items: [{ productId: productId || '', quantity: quantity || '', unitPrice: '' }],
+        expectedDeliveryDate: '',
+        notes: '',
+        purchaseRequestId: prId,
+      });
+      setCreateModal(true);
+      router.replace('/purchasing-officer/purchase-orders', undefined, { shallow: true });
+    }
+  }, [router.isReady]);
+
   const onSubmit = async (formData) => {
     if (!formData.items?.length || !formData.items[0]?.productId) { toast.error('Add at least one item'); return; }
     setSaving(true);
@@ -55,16 +73,12 @@ export default function PurchasingOfficerOrders() {
         items: formData.items.map((i) => ({ productId: i.productId, quantity: Number(i.quantity), unitPrice: Number(i.unitPrice) })),
         expectedDeliveryDate: formData.expectedDeliveryDate || undefined,
         notes: formData.notes || undefined,
+        purchaseRequestId: formData.purchaseRequestId || undefined,
       });
       toast.success('Purchase order created');
       setCreateModal(false); reset(); fetchData();
     } catch (e) { toast.error(e.response?.data?.message || 'Failed'); }
     finally { setSaving(false); }
-  };
-
-  const advanceStatus = async (id, next) => {
-    try { await api.patch(`/purchase-orders/${id}/status`, { status: next }); toast.success(`Status updated to ${next}`); fetchData(); }
-    catch (e) { toast.error(e.response?.data?.message || 'Failed'); }
   };
 
   const columns = useMemo(() => [
@@ -74,11 +88,6 @@ export default function PurchasingOfficerOrders() {
     { accessorKey: 'totalAmount', header: 'Total', cell: ({ row }) => `Rs ${row.original.totalAmount?.toLocaleString()}` },
     { accessorKey: 'status', header: 'Status', cell: ({ row }) => <Badge variant={statusColors[row.original.status]}>{row.original.status}</Badge> },
     { id: 'date', header: 'Created', cell: ({ row }) => dayjs(row.original.createdAt).format('DD/MM/YYYY') },
-    { id: 'actions', header: 'Actions', cell: ({ row }) => {
-      const s = row.original.status;
-      const next = { draft: 'sent', sent: 'confirmed', confirmed: 'shipped' }[s];
-      return next ? <button onClick={() => advanceStatus(row.original._id, next)} className="text-xs px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition">Mark {next}</button> : null;
-    }},
   ], []);
 
   const ic = "w-full rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 px-4 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition";
@@ -87,7 +96,7 @@ export default function PurchasingOfficerOrders() {
     <ProtectedRoute allowedRoles={['admin', 'purchasing-officer']}>
       <Layout title="Purchase Orders">
         <PageHeader title="Purchase Orders" description="Create and manage purchase orders"
-          action={<button onClick={() => { reset({ supplierId: '', items: [{ productId: '', quantity: '', unitPrice: '' }], expectedDeliveryDate: '', notes: '' }); setCreateModal(true); }}
+          action={<button onClick={() => { reset({ supplierId: '', items: [{ productId: '', quantity: '', unitPrice: '' }], expectedDeliveryDate: '', notes: '', purchaseRequestId: '' }); setCreateModal(true); }}
             className="flex items-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-medium text-sm transition shadow-lg shadow-blue-600/25"><Plus className="w-4 h-4" /> New Order</button>} />
 
         <div className="flex gap-3 mb-4">
@@ -103,6 +112,7 @@ export default function PurchasingOfficerOrders() {
         {/* Create PO Modal */}
         <Modal isOpen={createModal} onClose={() => setCreateModal(false)} title="New Purchase Order" size="xl">
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+            <input type="hidden" {...register('purchaseRequestId')} />
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div><label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Supplier *</label>
                 <select {...register('supplierId', { required: 'Required' })} className={ic}>

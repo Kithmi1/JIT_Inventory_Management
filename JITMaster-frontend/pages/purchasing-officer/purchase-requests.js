@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
+import { useRouter } from 'next/router';
 import { useForm } from 'react-hook-form';
 import { toast } from 'react-hot-toast';
 import { Plus } from 'lucide-react';
@@ -15,6 +16,7 @@ const priorityColors = { low: 'default', medium: 'info', high: 'warning', urgent
 const statusColors = { pending: 'warning', approved: 'success', rejected: 'danger', cancelled: 'default' };
 
 export default function POPurchaseRequests() {
+  const router = useRouter();
   const [data, setData] = useState({ requests: [], total: 0 });
   const [page, setPage] = useState(1);
   const [statusFilter, setStatusFilter] = useState('');
@@ -57,7 +59,23 @@ export default function POPurchaseRequests() {
     { id: 'by', header: 'Requested By', cell: ({ row }) => `${row.original.requestedBy?.firstName || ''} ${row.original.requestedBy?.lastName || ''}` },
     { accessorKey: 'status', header: 'Status', cell: ({ row }) => <Badge variant={statusColors[row.original.status]}>{row.original.status}</Badge> },
     { id: 'date', header: 'Date', cell: ({ row }) => dayjs(row.original.createdAt).format('DD/MM/YYYY') },
-  ], []);
+    { id: 'actions', header: 'Actions', cell: ({ row }) => row.original.status === 'approved' ? (
+      <button
+        onClick={() => router.push({
+          pathname: '/purchasing-officer/purchase-orders',
+          query: {
+            prId: row.original._id,
+            productId: row.original.productId?._id || '',
+            quantity: row.original.requestedQuantity,
+            supplierId: row.original.supplierId?._id || '',
+          },
+        })}
+        className="text-xs px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition"
+      >
+        Create PO
+      </button>
+    ) : null },
+  ], [router]);
 
   const ic = "w-full rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 px-4 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition";
 
